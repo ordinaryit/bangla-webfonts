@@ -1,0 +1,28 @@
+name: fetch fonts
+on:
+  push:
+    paths: ['.github/workflows/get2.yml']
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          mkdir -p kalpurush shorif-shishir
+          curl -fsSL -o kalpurush/Kalpurush.ttf https://raw.githubusercontent.com/potasiyam/Kalpurush/master/release/Kalpurush0.258ship.ttf
+          curl -fsSL -o kalpurush/OFL.txt https://raw.githubusercontent.com/potasiyam/Kalpurush/master/LICENSE
+          pip install -q fonttools brotli
+          python3 -c "from fontTools.ttLib import TTFont as T;f=T('kalpurush/Kalpurush.ttf',recalcTimestamp=False);f.flavor='woff2';f.save('kalpurush/Kalpurush.woff2')"
+          curl -fsSL -A 'Mozilla/5.0' -o shorif-shishir/ShorifShishir.woff2 https://db.onlinewebfonts.com/t/5eb6276371456e962473c5e00b3da653.woff2
+          { printf '%s\n' 'Shorif Shishir Unicode (c) 2019 All Rights Reserved by Lipighor Font Foundry' 'License statement inside the font file: "This Font Software is licensed under the SIL Open Font License, Version 1.0. No modification of the license is permitted, only verbatim copy is allowed. This license and a FAQ is also available at: http://scripts.sil.org/OFL"' 'For reference, the text of the SIL Open Font License follows.' ''; sed -n '/^SIL OPEN FONT LICENSE/,$p' kalpurush/OFL.txt; } > shorif-shishir/OFL.txt
+          echo '985cea4fbf236fbbbc5c92777d98ed3e4c35bfc671d383348fb324ad2fb3dfc4  shorif-shishir/ShorifShishir.woff2' | sha256sum -c
+          printf '%s\n' '# Bangla web fonts' '' 'Web font files for two free Bangla fonts, unmodified.' '' '- **Kalpurush** 0.258 by Tanbin Islam Siyam (Avro Font Development Project, OmicronLab). SIL Open Font License 1.1.' '- **Shorif Shishir Unicode** (2019) designed by Shorif Uddin Shishir, developed by Niladri Shekhar Bala, Lipighor Font Foundry. The font file states the SIL Open Font License 1.0.' '' 'All rights belong to the font makers. The license text is next to each font.' > README.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A kalpurush shorif-shishir README.md
+          git commit -qm 'Add Kalpurush and Shorif Shishir web fonts'
+          git tag 1.0.0
+          git push origin HEAD:main 1.0.0
